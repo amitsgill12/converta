@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Converta — Hypothesis Generator</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/tool.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">
+    <div class="logo-mark">C</div>
+    Converta
+  </a>
+  <div class="header-nav">
+    <button class="nav-btn active" onclick="showView('generator', this)">Generator</button>
+    <button class="nav-btn" onclick="showView('backlog', this)">Backlog</button>
+  </div>
+  <div class="header-right">
+    <button class="btn-ghost" id="exportBtn" style="display:none" onclick="exportPDF()">↓ PDF</button>
+    <button class="btn-ghost" onclick="clearResults()">New</button>
+  </div>
+</header>
+
+<!-- GENERATOR VIEW -->
+<div class="view active" id="view-generator">
+  <div class="app">
+
+    <!-- LEFT PANEL -->
+    <div class="panel-left">
+      <div class="left-tabs">
+        <div class="left-tab active" onclick="switchLeftTab('input', this)">Input</div>
+        <div class="left-tab" onclick="switchLeftTab('settings', this)">Settings</div>
+        <div class="left-tab" onclick="switchLeftTab('history', this)">History</div>
+      </div>
+
+      <!-- INPUT TAB -->
+      <div class="left-tab-panel active" id="ltab-input">
+
+        <div class="panel-section">
+          <div class="section-label">API Key</div>
+          <div class="api-key-wrap">
+            <input type="password" id="apiKey" placeholder="sk-ant-…" oninput="saveApiKey(this.value)">
+            <div class="api-key-status" id="apiKeyStatus"></div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-label">Context</div>
+          <div class="field">
+            <label>Site / Brand</label>
+            <input type="text" id="siteName" placeholder="e.g. Ralph Lauren UK">
+          </div>
+          <div class="field">
+            <label>Vertical</label>
+            <input type="text" id="vertical" placeholder="e.g. Luxury fashion">
+          </div>
+          <div class="field">
+            <label>Primary Goal</label>
+            <select id="primaryGoal">
+              <option value="">Select…</option>
+              <option>Increase CVR</option>
+              <option>Increase AOV</option>
+              <option>Reduce basket abandonment</option>
+              <option>Improve mobile performance</option>
+              <option>Increase repeat purchase</option>
+              <option>Improve new visitor CVR</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Reporting Period</label>
+            <input type="text" id="period" placeholder="e.g. April 2025 vs March 2025">
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-label">Comparison Period</div>
+          <div class="period-toggle">
+            <button class="period-btn active" onclick="setPeriod('mom', this)">MoM</button>
+            <button class="period-btn" onclick="setPeriod('qoq', this)">QoQ</button>
+            <button class="period-btn" onclick="setPeriod('yoy', this)">YoY</button>
+          </div>
+          <div class="metric-grid" id="metricGrid"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-label">Traffic Mix</div>
+          <div class="field">
+            <label>Channel shifts</label>
+            <input type="text" id="trafficMix" placeholder="e.g. Paid -22%, Organic +8%">
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Mobile sessions %</label><input type="text" id="mobileShare" placeholder="e.g. 68%"></div>
+            <div class="field"><label>Mobile CVR</label><input type="text" id="mobileCvr" placeholder="e.g. 0.9%"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Desktop CVR</label><input type="text" id="desktopCvr" placeholder="e.g. 2.3%"></div>
+            <div class="field"><label>New vs Return</label><input type="text" id="newReturn" placeholder="e.g. 65% new"></div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-label">Funnel Drop-offs</div>
+          <div class="field"><label>PDP → Add to Basket</label><input type="text" id="pdpToAtb" placeholder="e.g. 6.2%, down from 8.1%"></div>
+          <div class="field"><label>Basket → Checkout</label><input type="text" id="basketToCheckout" placeholder="e.g. 42%"></div>
+          <div class="field"><label>Checkout → Purchase</label><input type="text" id="checkoutToPurchase" placeholder="e.g. 61%"></div>
+          <div class="field"><label>Other notes</label><textarea id="funnelNotes" placeholder="e.g. High drop-off on payment step"></textarea></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-label">Page Observations</div>
+          <div class="field"><label>Homepage</label><textarea id="homepageObs" placeholder="e.g. Low hero CTA CTR, nav confusion on heatmap"></textarea></div>
+          <div class="field"><label>PLP / Category</label><textarea id="plpObs" placeholder="e.g. Low filter engagement, 48% mobile exit rate"></textarea></div>
+          <div class="field"><label>PDP / Product</label><textarea id="pdpObs" placeholder="e.g. Scroll past fold without ATB interaction"></textarea></div>
+          <div class="field"><label>Basket / Checkout</label><textarea id="basketObs" placeholder="e.g. Express checkout ignored, promo code rage clicks"></textarea></div>
+          <div class="field"><label>Prior tests / known context</label><textarea id="otherInsights" placeholder="e.g. PDP image test ran Feb — lost. ContentSquare data. VoC…"></textarea></div>
+        </div>
+
+        <div class="panel-section">
+          <button class="btn-generate" id="generateBtn" onclick="generate()">
+            <div class="spinner"></div>
+            <span class="btn-text">Generate Hypotheses</span>
+          </button>
+        </div>
+
+      </div><!-- /ltab-input -->
+
+      <!-- SETTINGS TAB -->
+      <div class="left-tab-panel" id="ltab-settings">
+
+        <div class="panel-section">
+          <div class="section-label">ICE Weighting</div>
+          <p style="font-size:11px;color:var(--text-dim);margin-bottom:14px;line-height:1.6">
+            Adjust how much each component contributes to the final ICE score.
+          </p>
+          <div class="ice-sliders">
+            <div class="ice-slider-row">
+              <div class="ice-slider-header">
+                <span class="ice-slider-label">Impact</span>
+                <span class="ice-slider-val" id="wImpactVal">33%</span>
+              </div>
+              <input type="range" id="wImpact" min="10" max="80" value="33" oninput="updateWeights()">
+            </div>
+            <div class="ice-slider-row">
+              <div class="ice-slider-header">
+                <span class="ice-slider-label">Confidence</span>
+                <span class="ice-slider-val" id="wConfidenceVal">33%</span>
+              </div>
+              <input type="range" id="wConfidence" min="10" max="80" value="33" oninput="updateWeights()">
+            </div>
+            <div class="ice-slider-row">
+              <div class="ice-slider-header">
+                <span class="ice-slider-label">Ease</span>
+                <span class="ice-slider-val" id="wEaseVal">34%</span>
+              </div>
+              <input type="range" id="wEase" min="10" max="80" value="34" oninput="updateWeights()">
+            </div>
+            <div class="ice-weight-total" id="iceWeightTotal">Total: 100%</div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-label">Data Confidence</div>
+          <p style="font-size:11px;color:var(--text-dim);margin-bottom:12px;line-height:1.6">
+            How reliable is the data you're entering? Affects ICE Confidence scoring.
+          </p>
+          <div class="confidence-toggle">
+            <button class="conf-btn active" onclick="setConfidence('high', this)">High — hard Analytics data</button>
+            <button class="conf-btn" onclick="setConfidence('medium', this)">Medium — mixed signals</button>
+            <button class="conf-btn" onclick="setConfidence('low', this)">Low — mostly qualitative</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-label">Output Preferences</div>
+          <div class="field">
+            <label>Number of hypotheses</label>
+            <select id="numHyps">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Testing platform</label>
+            <select id="platform">
+              <option value="">Generic</option>
+              <option>Monetate</option>
+              <option>Optimizely</option>
+              <option>VWO</option>
+              <option>AB Tasty</option>
+              <option>Dynamic Yield</option>
+              <option>Adobe Target</option>
+            </select>
+          </div>
+        </div>
+
+      </div><!-- /ltab-settings -->
+
+      <!-- HISTORY TAB -->
+      <div class="left-tab-panel" id="ltab-history">
+        <div class="panel-section">
+          <div class="section-label">Past Sessions</div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+
+    </div><!-- /panel-left -->
+
+    <!-- RIGHT PANEL -->
+    <div class="panel-right" id="rightPanel">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">⚡</div>
+        <h3>No hypotheses yet</h3>
+        <p>Fill in your performance data on the left and hit Generate.</p>
+      </div>
+      <div id="resultsArea" style="display:none"></div>
+    </div>
+
+  </div><!-- /app -->
+</div><!-- /view-generator -->
+
+<!-- BACKLOG VIEW -->
+<div class="view" id="view-backlog">
+  <div class="backlog-view">
+    <div class="backlog-header">
+      <h2>Test Backlog</h2>
+      <button class="btn-ghost" onclick="clearBacklog()">Clear all</button>
+    </div>
+    <div class="kanban-board" id="kanbanBoard"></div>
+  </div>
+</div>
+
+<!-- JIRA MODAL -->
+<div class="modal-overlay hidden" id="jiraModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Jira Test Brief</h3>
+      <button class="modal-close" onclick="closeModal('jiraModal')">×</button>
+    </div>
+    <div class="modal-body" id="jiraModalBody"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('jiraModal')">Close</button>
+      <button class="btn-primary-sm" onclick="copyJiraBrief()">Copy brief</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay hidden" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="detailModalTitle">Hypothesis</h3>
+      <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+    </div>
+    <div class="modal-body" id="detailModalBody"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('detailModal')">Close</button>
+      <button class="btn-primary-sm" onclick="copyDetailJira()">Copy Jira brief</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/tool.js"></script>
+</body>
+</html>

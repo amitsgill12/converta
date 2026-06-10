@@ -1,0 +1,133 @@
+/* ============================================
+   GLOBAL.CSS — Converta
+   Shared variables, reset, fonts, utilities
+   ============================================ */
+
+/* GOOGLE FONTS — loaded here so both pages share */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap');
+
+/* CSS VARIABLES */
+:root {
+  /* Backgrounds */
+  --bg:        #0A0A0F;
+  --bg-2:      #0F0F18;
+  --surface:   #13131F;
+  --surface-2: #1A1A2E;
+  --surface-3: #22223A;
+
+  /* Brand */
+  --violet:        #7C3AED;
+  --violet-2:      #8B5CF6;
+  --violet-3:      #A78BFA;
+  --violet-4:      #C4B5FD;
+  --violet-glow:   rgba(124, 58, 237, 0.15);
+  --violet-border: rgba(139, 92, 246, 0.25);
+
+  /* Semantic */
+  --amber:     #F59E0B;
+  --amber-dim: rgba(245, 158, 11, 0.12);
+  --red:       #EF4444;
+  --red-dim:   rgba(239, 68, 68, 0.10);
+  --green:     #10B981;
+
+  /* Text */
+  --text:       #F8FAFC;
+  --text-muted: #94A3B8;
+  --text-dim:   #475569;
+
+  /* Borders */
+  --border: rgba(255, 255, 255, 0.06);
+
+  /* Radii */
+  --radius:    10px;
+  --radius-sm: 7px;
+  --radius-lg: 14px;
+}
+
+/* RESET */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* NOISE TEXTURE — subtle grain over bg */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar       { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 4px; }
+
+/* SHARED BUTTON STYLES */
+.btn-primary {
+  background: var(--violet);
+  color: #fff;
+  border: none;
+  padding: 13px 26px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary:hover {
+  background: var(--violet-2);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(124, 58, 237, 0.45);
+}
+
+.btn-ghost {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 5px 13px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.btn-ghost:hover {
+  border-color: var(--violet-border);
+  color: var(--violet-3);
+}
+
+/* SHARED ANIMATION */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
